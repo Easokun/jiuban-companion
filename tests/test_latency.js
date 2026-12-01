@@ -1,7 +1,7 @@
 /* v1.12.1 响应速度专项测试 */
 const fs = require("fs");
 const { JSDOM } = require("jsdom");
-const html = fs.readFileSync("E:/Desktop/一盏孤灯伴长夜/沧州交通学院-大学Vlog/AI/AIApp/暖语-情感陪伴助手/index.html", "utf-8");
+const html = fs.readFileSync(require('path').join(__dirname, '..', 'index.html'), "utf-8");
 let pass = 0, fail = 0;
 function step(n, f) { try { f(); pass++; console.log("OK  ", n); } catch (e) { fail++; console.log("FAIL", n, "-", e.message); } }
 const db = {};

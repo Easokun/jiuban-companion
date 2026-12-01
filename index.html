@@ -145,7 +145,18 @@
   .test-out.ok { background:#f2fbf5; border:1px solid #cbead6; color:#2f6b45; }
   .test-out.bad { background:#fff5f7; border:1px solid #ffd0dc; color:#a63a56; }
   .test-out.busy { background:#f7f4ff; border:1px solid #e0d8f5; color:#5c4d8a; }
-  .msg .m-src { font-size:10px; opacity:.6; margin-left:4px; }
+  /* 会话列表里标注最后一条回复的来源（AI 模型 / 本地话术） */
+  .s-tag { display:inline-block; font-size:10px; padding:1px 6px; border-radius:8px; margin-right:6px; }
+  .s-tag.ai { background:#e6f1fb; color:#2d6ca5; }
+  .s-tag.local { background:#f4e7f0; color:#9a7f92; }
+  /* 聊天窗口里的日期分割线 */
+  .date-div { text-align:center; font-size:11px; color:#b59aa5; margin:10px 0 4px; }
+  #speakStop { display:none; margin:0 12px 6px; padding:9px; border-radius:12px; border:1.5px solid #f0d9e0; background:#fff; color:#8d6b7a; font-size:13px; }
+  .th-btn { flex:1; }
+  .th-btn.on { border-color:#ff8fab; color:#e0577f; background:#fff5f8; }
+  #msgSheet { position:fixed; inset:0; z-index:60; background:rgba(60,40,50,.35); display:none; align-items:flex-end; }
+  #msgSheet.show { display:flex; }
+  #msgSheetPrev { color:#8f7d87; margin-bottom:12px; }
   #msgs { flex:1; overflow-y:auto; padding:16px 14px 10px; display:flex; flex-direction:column; gap:2px; min-height:0; }
   .msg { max-width:78%; padding:10px 13px; border-radius:16px; line-height:1.6; margin-bottom:8px; word-break:break-word; white-space:pre-wrap; font-size:15px; }
   .msg.user { align-self:flex-end; background:linear-gradient(135deg,#ff8fab,#ff6b8f); color:#fff; border-bottom-right-radius:5px; }
@@ -269,6 +280,78 @@
   .md-body h3 { font-size:15px; margin-bottom:10px; color:#d4547a; }
   .md-body textarea { width:100%; height:180px; border:1.5px solid #f0d9e0; border-radius:10px; padding:10px; font-size:12px; color:#4a3b42; outline:none; resize:none; }
   .md-actions { display:flex; gap:10px; margin-top:12px; }
+
+  /* ---------- 深色模式：html.dark（手动切换或跟随系统） ---------- */
+  html.dark body { background:#1b171c; color:#f0e7ea; }
+  html.dark #onboarding { background:#1b171c; }
+  html.dark #onboarding h1 { color:#e08cab; }
+  html.dark #onboarding .sub, html.dark .ob-hint { color:#8f7d87; }
+  html.dark .role-card { background:#262127; box-shadow:0 4px 14px rgba(0,0,0,.35); }
+  html.dark .role-card.sel { background:#342b31; }
+  html.dark .role-card .r-desc { color:#8f7d87; }
+  html.dark .ob-field input, html.dark .ob-field textarea { background:#2b242e; border-color:#3d3440; color:#f0e7ea; }
+  html.dark #sessionList { background:#1e1a20; }
+  html.dark .sess { border-bottom-color:#2e2631; }
+  html.dark .sess:active { background:#2a222c; }
+  html.dark .s-av { background:#3a2f38; }
+  html.dark .s-badge { box-shadow:0 0 0 2px #1e1a20; }
+  html.dark .s-name { color:#f0e7ea; }
+  html.dark .s-time, html.dark .s-none, html.dark .hh-sub { color:#8f7d87; }
+  html.dark .s-msg { color:#a5939c; }
+  html.dark .s-msg .pre { color:#8f7d87; }
+  html.dark .hh-title { color:#f0e7ea; }
+  html.dark .mode-chip { background:#2b242e; border-color:#3d3440; color:#b9a7b0; }
+  html.dark .mode-chip.on { background:#20302a; border-color:#2f4d3a; color:#8fd3a8; }
+  html.dark .mode-chip.warn { background:#332722; border-color:#55402a; color:#e0b07a; }
+  html.dark .tabbar { background:#1e1a20; border-top-color:#2e2631; }
+  html.dark .tabbar button { color:#8f7d87; }
+  html.dark #page-chat, html.dark #page-role { background:#1b171c; }
+  html.dark .chat-head { background:rgba(30,25,31,.92); border-bottom-color:#2e2631; }
+  html.dark .back-btn { color:#e08cab; }
+  html.dark #chatProfile { background:#342b31; }
+  html.dark .msg.bot { background:#2b242e; color:#f0e7ea; box-shadow:0 2px 8px rgba(0,0,0,.28); }
+  html.dark .typing i { background:#6d5561; }
+  html.dark .typing .t-sec { color:#8f7d87; }
+  html.dark .input-bar { background:rgba(30,25,31,.92); border-top-color:#2e2631; }
+  html.dark #ipt { background:#2b242e; border-color:#3d3440; color:#f0e7ea; }
+  html.dark #speakStop { background:#2b242e; border-color:#3d3440; color:#b9a7b0; }
+  html.dark .date-div { color:#8f7d87; }
+  html.dark .s-tag.ai { background:#22324a; color:#8fb7e0; }
+  html.dark .s-tag.local { background:#352a38; color:#b9a7b0; }
+  html.dark .sec-title { color:#f0e7ea; }
+  html.dark .sec-sub { color:#8f7d87; }
+  html.dark .mood-grid button { background:#262127; box-shadow:none; }
+  html.dark .mood-grid button.sel { background:#342b31; }
+  html.dark .list-item { background:#262127; box-shadow:none; }
+  html.dark .li-title { color:#f0e7ea; }
+  html.dark .li-sub { color:#8f7d87; }
+  html.dark .li-del { background:#262127; border-color:#5c3038; }
+  html.dark .empty-tip { color:#8f7d87; }
+  html.dark .set-card { background:#262127; box-shadow:none; }
+  html.dark .set-card h3 { color:#e08cab; }
+  html.dark .set-row label { color:#b9a7b0; }
+  html.dark .set-row input, html.dark .set-row textarea, html.dark .set-row select { background:#2b242e; border-color:#3d3440; color:#f0e7ea; }
+  html.dark textarea.soft, html.dark input.soft, html.dark select.soft { background:#2b242e; border-color:#3d3440; color:#f0e7ea; }
+  html.dark .btn-plain { background:#2b242e; border-color:#3d3440; color:#c9b6be; }
+  html.dark .btn-danger { border-color:#5c3038; color:#e0577f; }
+  html.dark .th-btn.on { background:#342b31; border-color:#ff8fab; color:#e08cab; }
+  html.dark .switch { background:#3d3440; }
+  html.dark .ver-tip, html.dark .pw-tip, html.dark .rs-sub, html.dark .rs-item .ri-tag { color:#8f7d87; }
+  html.dark .rs-body { background:#262127; }
+  html.dark .rs-title { color:#f0e7ea; }
+  html.dark .rs-item { background:#2b242e; border-color:#3d3440; }
+  html.dark .rs-item.cur { background:#342b31; border-color:#ff8fab; }
+  html.dark #modal, html.dark #pwModal { background:rgba(0,0,0,.5); }
+  html.dark .md-body { background:#262127; }
+  html.dark .md-body h3 { color:#e08cab; }
+  html.dark .md-body textarea { background:#2b242e; border-color:#3d3440; color:#f0e7ea; }
+  html.dark .pw-input { background:#2b242e; border-color:#3d3440; color:#f0e7ea; }
+  html.dark .test-out.ok { background:#20302a; border-color:#2f4d3a; color:#8fd3a8; }
+  html.dark .test-out.bad { background:#33222a; border-color:#55303a; color:#e59aae; }
+  html.dark .test-out.busy { background:#241f30; border-color:#3d3455; color:#b0a3dc; }
+  /* 行内彩色小字（写死在 style 属性里的）在深色下统一提亮 */
+  html.dark [style*="color:#b59aa5"], html.dark [style*="color:#c4abba"], html.dark [style*="color:#c9b6be"],
+  html.dark [style*="color:#a08a93"], html.dark [style*="color:#8d6b7a"] { color:#8f7d87 !important; }
 </style>
 </head>
 <body>
@@ -324,6 +407,7 @@
       <button id="chatProfile" title="角色主页">✏️</button>
     </div>
     <div id="msgs"></div>
+    <button id="speakStop">⏹ 正在朗读，点这里停止</button>
     <div class="input-bar">
       <textarea id="ipt" rows="1" placeholder="说点什么吧，我听着呢…"></textarea>
       <button id="sendBtn">➤</button>
@@ -486,6 +570,16 @@
     </div>
 
     <div class="set-card">
+      <h3>外观</h3>
+      <div class="set-row" style="display:flex;gap:8px">
+        <button class="btn-plain th-btn" id="thLight">浅色</button>
+        <button class="btn-plain th-btn" id="thDark">深色</button>
+        <button class="btn-plain th-btn" id="thAuto">跟随系统</button>
+      </div>
+      <div style="font-size:11px;color:#b59aa5;line-height:1.7">「跟随系统」会在手机切换深色模式时自动变色。</div>
+    </div>
+
+    <div class="set-card">
       <h3>备份与数据</h3>
       <div class="set-row" style="display:flex;gap:10px">
         <button class="btn-plain" id="btnBackup">导出备份</button>
@@ -497,8 +591,19 @@
       <div style="font-size:11px;color:#b59aa5;line-height:1.7;margin-top:6px">备份文件用密码加密（AES-GCM）后再保存，密码丢了备份就解不开，务必记牢。</div>
     </div>
 
-    <div class="ver-tip">久伴 v1.10 · 多角色情感陪伴智能体<br>角色主页 · 防漂移锚定 · 独立记忆 · 加密备份</div>
+    <div class="ver-tip">久伴 v1.14 · 多角色情感陪伴智能体<br>深色模式 · 日期分割 · 长按消息复制删除 · 语音可打断</div>
     <button class="btn-plain rs-close" id="moreClose">关闭</button>
+  </div>
+</div>
+
+<!-- 消息操作弹窗（长按 / 右键某条消息） -->
+<div id="msgSheet">
+  <div class="rs-body">
+    <div class="rs-title">消息操作</div>
+    <div class="rs-sub" id="msgSheetPrev"></div>
+    <button class="btn-plain" id="msgCopy">复制这条消息</button>
+    <button class="btn-plain btn-danger" id="msgDel" style="margin-top:8px">删除这条消息</button>
+    <button class="btn-plain rs-close" id="msgCancel">取消</button>
   </div>
 </div>
 
@@ -534,8 +639,9 @@
 <script>
 "use strict";
 /* =====================================================================
- * 久伴 v1.10 · 多角色情感陪伴智能体
+ * 久伴 v1.14 · 多角色情感陪伴智能体
  * 纯前端 · 离线优先 · 8 角色 · 记忆分层 · 工具调用 · 语音播报
+ * v1.14：来源角标移入会话列表 · 深色模式 · 日期分割线 · 长按消息复制删除 · 角色占位语 · 状态条人话化 · 朗读可打断
  * ===================================================================== */
 
 var API_DEFAULT_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1";
@@ -707,6 +813,18 @@ var MOOD_CARE = {
 };
 var MOOD_STYLE = { guimi:"sweet", banlv:"sweet", mama:"sweet", sidang:"blunt", jiejie:"blunt", pengyou:"calm", xuezhang:"calm", custom:"calm" };
 
+/* 输入框占位语按角色换，一进对话框就知道跟谁在说话 */
+var ROLE_HINTS = {
+  guimi:    "跟小暖唠唠，今天过得咋样呀？",
+  banlv:    "今天有没有想我？说给我听",
+  sidang:   "有事说事，兄弟听着呢",
+  pengyou:  "最近怎么样？随便聊聊",
+  mama:     "吃了没？最近累不累？",
+  jiejie:   "跟姐说说，最近咋样",
+  xuezhang: "最近有什么想聊的？",
+  custom:   "说点什么吧，我听着呢…"
+};
+
 /* ---------- 存储 ---------- */
 var STORE_PREFIX = "nuanyu_";
 /* 空间紧张时把每个角色的聊天裁到最近 N 条（记忆本、心情等不受影响） */
@@ -842,7 +960,7 @@ var chatOpen = false;
     var arr = state.chats[k] || [];
     if (arr.length) {
       var m = arr[arr.length - 1];
-      state.lastMsg[k] = { r: m.role, t: m.text, ts: m.ts };
+      state.lastMsg[k] = { r: m.role, t: m.text, ts: m.ts, s: m.src || "" };
     }
   });
 })();
@@ -857,11 +975,11 @@ var HAS_VAULT = !!(window.AndroidBridge && window.AndroidBridge.setApiKey);
 var apiStatus = LS.get("apiStatus", null); /* { ok, at, ms, msg, model } */
 
 function modeInfo() {
-  if (!state.api || !state.api.on) return { k:"off", chip:"离线模式 · 本地话术", head:"离线对话", cls:"" };
-  if (!state.api.key) return { k:"nokey", chip:"AI 已开但缺 Key · 实际仍离线", head:"离线（缺 Key）", cls:"warn" };
-  if (apiStatus && apiStatus.ok === false) return { k:"ai", chip:"AI 模式 · 上次连接失败", head:"AI（连接异常）", cls:"warn" };
-  if (apiStatus && apiStatus.ok === true) return { k:"ai", chip:"AI 已连通 · " + modelName(), head:"AI 已连通", cls:"ai" };
-  return { k:"ai", chip:"AI 模式 · 待验证 · " + modelName(), head:"AI 待验证", cls:"ai" };
+  if (!state.api || !state.api.on) return { k:"off", chip:"离线陪伴 · 不联网也随时在", head:"用自己的话陪你 · 不联网", cls:"" };
+  if (!state.api.key) return { k:"nokey", chip:"AI 开着但还没填 Key · 现在先用本地话回", head:"缺 Key · 暂时离线", cls:"warn" };
+  if (apiStatus && apiStatus.ok === false) return { k:"ai", chip:"AI 刚才没连上 · 我先用本地话顶着", head:"AI 连接异常 · 暂用本地", cls:"warn" };
+  if (apiStatus && apiStatus.ok === true) return { k:"ai", chip:"AI 已连上 · " + modelName(), head:"AI 陪伴中 · " + modelName(), cls:"ai" };
+  return { k:"ai", chip:"AI 就绪 · 填好 Key 点「测试连接」验证一下", head:"AI 待验证", cls:"ai" };
 }
 function refreshModeUI() {
   var m = modeInfo();
@@ -1128,12 +1246,51 @@ function annivLines(k) {
   return out;
 }
 function hasBridge() { return !!(window.AndroidBridge && window.AndroidBridge.speak); }
+/* 朗读可打断：speak 时显示「停止」按钮，点击或超时自动收起 */
+var speakHideTimer = null;
+function showSpeakStop() {
+  var b = document.getElementById("speakStop");
+  if (!b || !hasBridge()) return;
+  b.style.display = "block";
+  if (speakHideTimer) clearTimeout(speakHideTimer);
+  /* 朗读文本最多 120 字，25 秒还没点就自动收起 */
+  speakHideTimer = setTimeout(stopSpeakNow, 25000);
+}
+function stopSpeakNow() {
+  if (speakHideTimer) { clearTimeout(speakHideTimer); speakHideTimer = null; }
+  var b = document.getElementById("speakStop");
+  if (b) b.style.display = "none";
+  if (hasBridge()) { try { window.AndroidBridge.stopSpeak(); } catch(e) {} }
+}
 function speak(text) {
   var p = P();
   if (!p || !p.voice || !hasBridge()) return;
   var t = String(text).replace(/[（(][^）)]*[）)]/g, "").replace(/\n+/g, "，").slice(0, 120);
-  if (t) try { window.AndroidBridge.speak(t); } catch(e) {}
+  if (t) {
+    try { window.AndroidBridge.speak(t); } catch(e) {}
+    showSpeakStop();
+  }
 }
+
+/* ---------- 深色模式：手动切换 or 跟随系统 ---------- */
+var THEME = LS.get("theme", "auto");
+if (THEME !== "light" && THEME !== "dark") THEME = "auto";
+var darkMQ = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+function isDark() { return THEME === "dark" || (THEME === "auto" && darkMQ && darkMQ.matches); }
+function applyTheme() {
+  var d = isDark();
+  document.documentElement.classList.toggle("dark", d);
+  var m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute("content", d ? "#1b171c" : "#ffeef2");
+  [["thLight","light"],["thDark","dark"],["thAuto","auto"]].forEach(function(pair){
+    var b = document.getElementById(pair[0]);
+    if (b) b.classList.toggle("on", THEME === pair[1]);
+  });
+}
+if (darkMQ && darkMQ.addEventListener) {
+  darkMQ.addEventListener("change", function(){ if (THEME === "auto") applyTheme(); });
+}
+function setTheme(t) { THEME = t; LS.set("theme", t); applyTheme(); }
 
 /* ---------- 引导页 ---------- */
 var selRole = "guimi";
@@ -1190,6 +1347,8 @@ function applyIdentity() {
   var p = P();
   document.getElementById("headAvatar").textContent = p.emoji || r.emoji;
   document.getElementById("headName").textContent = p.botName;
+  var ipt = document.getElementById("ipt");
+  if (ipt) ipt.placeholder = ROLE_HINTS[state.cur] || "说点什么吧，我听着呢…";
   refreshModeUI();
   document.title = p.botName + " · 久伴";
 }
@@ -1219,21 +1378,46 @@ function greeting() {
 }
 
 /* ---------- 消息渲染 ---------- */
-function addMsgEl(role, text, ts, src) {
+function dayKey(ts) { var d = new Date(ts); return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate(); }
+function dayLabel(ts) {
+  var d = new Date(ts), n = new Date();
+  if (d.toDateString() === n.toDateString()) return "今天";
+  var y = new Date(n.getTime() - 86400000);
+  if (d.toDateString() === y.toDateString()) return "昨天";
+  return (d.getFullYear() !== n.getFullYear() ? d.getFullYear() + "年" : "") + (d.getMonth()+1) + "月" + d.getDate() + "日";
+}
+/* 日期分割：只在「跨天」时插一条，lastDivDay 记录上一条消息所属的日子 */
+var lastDivDay = null;
+function dateDiv(ts) {
+  var key = dayKey(ts);
+  if (key === lastDivDay) return;
+  lastDivDay = key;
+  var div = document.createElement("div");
+  div.className = "date-div";
+  div.textContent = dayLabel(ts);
+  document.getElementById("msgs").appendChild(div);
+}
+function addMsgEl(role, text, ts) {
   var box = document.getElementById("msgs");
+  dateDiv(ts);
   var d = document.createElement("div");
   d.className = "msg " + role;
+  d.dataset.ts = ts;
   var t = document.createElement("span");
   t.className = "m-text"; t.textContent = text;
   var tm = document.createElement("span");
   tm.className = "m-time"; tm.textContent = timeStr(ts);
   d.appendChild(t); d.appendChild(tm);
-  if (src) {
-    var sp = document.createElement("span");
-    sp.className = "m-src";
-    sp.textContent = src === "ai" ? "· AI生成" : "· 本地生成";
-    d.appendChild(sp);
-  }
+  /* 长按 / 右键：弹出复制 / 删除 */
+  var lpTimer = null;
+  var lpClear = function(){ if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } };
+  d.addEventListener("touchstart", function(){
+    lpClear();
+    lpTimer = setTimeout(function(){ lpTimer = null; openMsgSheet(ts, text); }, 600);
+  }, { passive: true });
+  d.addEventListener("touchend", lpClear);
+  d.addEventListener("touchmove", lpClear);
+  d.addEventListener("contextmenu", function(ev){ ev.preventDefault(); openMsgSheet(ts, text); });
   box.appendChild(d); box.scrollTop = box.scrollHeight;
   return d;
 }
@@ -1244,13 +1428,14 @@ function renderMsgs() {
   box.innerHTML = "";
   var arr = CH();
   var start = Math.max(0, arr.length - RENDER_MAX);
+  lastDivDay = null;
   if (start > 0) {
     var hint = document.createElement("div");
     hint.className = "empty-tip";
     hint.textContent = "只显示最近 " + RENDER_MAX + " 条（共 " + arr.length + " 条，更早的仍在本地保存）";
     box.appendChild(hint);
   }
-  for (var i = start; i < arr.length; i++) addMsgEl(arr[i].role, arr[i].text, arr[i].ts, arr[i].src);
+  for (var i = start; i < arr.length; i++) addMsgEl(arr[i].role, arr[i].text, arr[i].ts);
 }
 function pushUser(text, role) {
   role = role || state.cur;
@@ -1269,7 +1454,7 @@ function pushBot(text, role, src) {
   touchSession(role, msg);
   /* 只在「正开着这个角色的聊天窗口」时才画气泡、才播报，避免回复串到别人的对话框 */
   if (chatOpen && role === state.cur) {
-    addMsgEl("bot", text, ts, src);
+    addMsgEl("bot", text, ts);
     speak(text);
   }
   return text;
@@ -2195,7 +2380,7 @@ function applyBackup(d) {
   state.active.forEach(function(k){
     if (state.lastMsg[k] && state.lastMsg[k].ts) return;
     var arr = state.chats[k] || [];
-    if (arr.length) { var lm = arr[arr.length - 1]; state.lastMsg[k] = { r: lm.role, t: lm.text, ts: lm.ts }; }
+    if (arr.length) { var lm = arr[arr.length - 1]; state.lastMsg[k] = { r: lm.role, t: lm.text, ts: lm.ts, s: lm.src || "" }; }
   });
   state.unread = {};
   LS.set("active", state.active); LS.set("lastMsg", state.lastMsg); LS.set("unread", state.unread);
@@ -2326,12 +2511,14 @@ function ensureActive(k) {
   }
 }
 function touchSession(role, msg) {
-  state.lastMsg[role] = { r: msg.role, t: msg.text, ts: msg.ts };
+  state.lastMsg[role] = { r: msg.role, t: msg.text, ts: msg.ts, s: msg.src || "" };
   LS.set("lastMsg", state.lastMsg);
   /* 不在这个角色的聊天窗口里，才记未读 */
   if (!(chatOpen && role === state.cur)) {
     state.unread[role] = (state.unread[role] || 0) + 1;
     LS.set("unread", state.unread);
+    /* 人不在对话框里时消息到了（推送/后台回复），列表的预览、未读、来源角标要立刻刷新 */
+    if (typeof renderSessions === "function") renderSessions();
   }
 }
 function lastTs(k) {
@@ -2403,6 +2590,12 @@ function renderSessions() {
         var pre = document.createElement("span");
         pre.className = "pre"; pre.textContent = "我：";
         msg.appendChild(pre);
+      } else if (m.s) {
+        /* 来源角标只出现在这里：最后一条是 TA 回复的，标明是 AI 模型还是本地话术 */
+        var tag = document.createElement("span");
+        tag.className = "s-tag " + (m.s === "ai" ? "ai" : "local");
+        tag.textContent = m.s === "ai" ? "AI" : "本地";
+        msg.appendChild(tag);
       }
       msg.appendChild(document.createTextNode(String(m.t).replace(/\n+/g, " ")));
     } else {
@@ -2434,6 +2627,30 @@ function askRemove(k) {
   LS.set("active", state.active);
   renderSessions();
 }
+/* ---------- 消息操作：长按 / 右键某条气泡，复制或删除 ---------- */
+function copyText(t) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t); return; }
+  } catch(e) {}
+  var ta = document.createElement("textarea");
+  ta.value = t;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch(e) {}
+  ta.remove();
+}
+var msgSheetTs = 0;
+function openMsgSheet(ts, preview) {
+  msgSheetTs = Number(ts);
+  document.getElementById("msgSheetPrev").textContent = String(preview).slice(0, 60);
+  document.getElementById("msgSheet").classList.add("show");
+}
+function closeMsgSheet() { document.getElementById("msgSheet").classList.remove("show"); }
+function findMsg(ts) {
+  var arr = CH();
+  for (var i = 0; i < arr.length; i++) if (arr[i].ts === ts) return i;
+  return -1;
+}
 /* 进入某个角色的对话框 */
 function openChat(k) {
   if (!ROLES[k]) return;
@@ -2447,6 +2664,7 @@ function openChat(k) {
 
   applyIdentity();
   renderMsgs();
+  stopSpeakNow();
 
   document.getElementById("page-home").classList.remove("show");
   document.getElementById("page-chat").classList.add("show");
@@ -2482,6 +2700,7 @@ function backHome() {
 }
 function doBackHomeUI() {
   chatOpen = false;
+  stopSpeakNow();
   try { if (window.AndroidBridge && window.AndroidBridge.setChatOpen) window.AndroidBridge.setChatOpen(false); } catch(e) {}
   document.getElementById("page-chat").classList.remove("show");
   document.getElementById("page-role").classList.remove("show");
@@ -2558,6 +2777,36 @@ document.getElementById("apiClose").onclick = function(){ document.getElementByI
 document.getElementById("apiSheet").onclick = function(e){ if (e.target === this) this.classList.remove("show"); };
 document.getElementById("moreClose").onclick = function(){ document.getElementById("moreSheet").classList.remove("show"); };
 document.getElementById("moreSheet").onclick = function(e){ if (e.target === this) this.classList.remove("show"); };
+document.getElementById("speakStop").onclick = stopSpeakNow;
+document.getElementById("thLight").onclick = function(){ setTheme("light"); };
+document.getElementById("thDark").onclick = function(){ setTheme("dark"); };
+document.getElementById("thAuto").onclick = function(){ setTheme("auto"); };
+document.getElementById("msgCopy").onclick = function(){
+  var i = findMsg(msgSheetTs);
+  if (i > -1) copyText(CH()[i].text);
+  closeMsgSheet();
+};
+document.getElementById("msgDel").onclick = function(){
+  var i = findMsg(msgSheetTs);
+  if (i > -1) {
+    CH().splice(i, 1);
+    saveChats();
+    /* 删的可能正好是最后一条，会话列表预览要跟着同步 */
+    var k = state.cur, arr = CH();
+    if (arr.length) {
+      var lm = arr[arr.length - 1];
+      state.lastMsg[k] = { r: lm.role, t: lm.text, ts: lm.ts, s: lm.src || "" };
+    } else {
+      delete state.lastMsg[k];
+    }
+    LS.set("lastMsg", state.lastMsg);
+    renderMsgs();
+    renderSessions();
+  }
+  closeMsgSheet();
+};
+document.getElementById("msgCancel").onclick = closeMsgSheet;
+document.getElementById("msgSheet").onclick = function(e){ if (e.target === this) closeMsgSheet(); };
 function openApiSheet() {
   fillApiSheet();
   document.getElementById("apiSheet").classList.add("show");
@@ -2588,6 +2837,7 @@ Array.prototype.forEach.call(document.querySelectorAll(".tabbar button"), functi
 });
 
 /* ---------- 启动 ---------- */
+applyTheme();
 renderOnboarding();
 refreshModeUI();
 if (state.cur && ROLES[state.cur]) startApp(false);

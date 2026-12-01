@@ -1,7 +1,7 @@
 /* 浏览器兜底路径：没有 AndroidBridge 时应写 localStorage，且能正常聊天 */
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
-const html = fs.readFileSync('E:/Desktop/一盏孤灯伴长夜/沧州交通学院-大学Vlog/AI/AIApp/暖语-情感陪伴助手/index.html', 'utf8');
+const html = fs.readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
 const errors = [];
 const vc = new VirtualConsole();
 vc.on('jsdomError', e => { if (!/alert/.test(e.message)) errors.push(e.message); });

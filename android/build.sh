@@ -47,25 +47,26 @@ find src gen -name "*.java" > sources.txt
 
 # ---------- 5. 转换 dex ----------
 find classes -name "*.class" > classes.txt
-"$BT/d8" --min-api 24 --lib "$AJ" --output out @classes.txt
+D8="$BT/d8"; [ -f "$D8" ] || D8="$BT/d8.bat"
+"$D8" --min-api 24 --lib "$AJ" --output out @classes.txt
 
 # ---------- 6. 打包资源（-A 整目录，保证条目使用正斜杠）----------
 "$BT/aapt" package -f -M AndroidManifest.xml -S res -A assets -I "$AJ" -F out/base.apk
 
-# ---------- 7. 写入 dex ----------
-cp out/classes.dex out/
+# ---------- 7. 写入 dex（d8 --output out 已直接生成 out/classes.dex）----------
 ( cd out && "$BT/aapt" add base.apk classes.dex > /dev/null )
 
 # ---------- 8. 对齐 ----------
 "$BT/zipalign" -f -p 4 out/base.apk out/aligned.apk
 
 # ---------- 9. 签名 ----------
+SIGNER="$BT/apksigner"; [ -f "$SIGNER" ] || SIGNER="$BT/apksigner.bat"
 NAME="jiuban-$(date +%Y%m%d).apk"
 if [ -n "$KS_PATH" ]; then
   [ -f "$KS_PATH" ] || { echo "密钥库不存在：$KS_PATH"; exit 1; }
-  "$BT/apksigner" sign --ks "$KS_PATH" --ks-pass "pass:$KS_PASS" \
+  "$SIGNER" sign --ks "$KS_PATH" --ks-pass "pass:$KS_PASS" \
       --ks-key-alias "$KS_ALIAS" --out "../$NAME" out/aligned.apk
-  "$BT/apksigner" verify "../$NAME"
+  "$SIGNER" verify "../$NAME"
   echo "已签名输出：$(cd .. && pwd)/$NAME"
 else
   cp out/aligned.apk "../$NAME"

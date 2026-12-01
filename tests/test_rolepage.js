@@ -1,7 +1,7 @@
 /* 角色主页 v1.9 专项冒烟测试 */
 const fs = require("fs");
 const { JSDOM } = require("jsdom");
-const html = fs.readFileSync("E:/Desktop/一盏孤灯伴长夜/沧州交通学院-大学Vlog/AI/AIApp/暖语-情感陪伴助手/index.html", "utf-8");
+const html = fs.readFileSync(require('path').join(__dirname, '..', 'index.html'), "utf-8");
 
 let pass = 0, fail = 0;
 function step(name, fn) {

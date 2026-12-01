@@ -2,7 +2,7 @@
 const fs = require('fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
-const HTML_PATH = 'E:/Desktop/一盏孤灯伴长夜/沧州交通学院-大学Vlog/AI/AIApp/暖语-情感陪伴助手/index.html';
+const HTML_PATH = require('path').join(__dirname, '..', 'index.html');
 const html = fs.readFileSync(HTML_PATH, 'utf8');
 
 const errors = [];
@@ -61,8 +61,8 @@ function chip() { return d.getElementById('modeChipText').textContent || ''; }
 (async () => {
   await sleep(500);
 
-  ok('启动即为离线模式提示', /离线模式/.test(chip()), chip());
-  ok('聊天页顶部显示"离线对话"', /离线对话/.test(d.getElementById('headStatus').textContent), d.getElementById('headStatus').textContent);
+  ok('启动即为离线陪伴提示', /离线陪伴/.test(chip()), chip());
+  ok('聊天页顶部显示"离线对话"', /用自己的话陪你 · 不联网/.test(d.getElementById('headStatus').textContent), d.getElementById('headStatus').textContent);
 
   /* 1. 成功连接 */
   setCfg({});
@@ -71,8 +71,8 @@ function chip() { return d.getElementById('modeChipText').textContent || ''; }
   await sleep(300);
   ok('200 时提示连接成功', /连接成功/.test(out()), out().split('\n')[0]);
   ok('状态里出现模型名', /qwen3\.7-max/.test(out()));
-  ok('顶部状态变为已连通', /已连通/.test(chip()), chip());
-  ok('聊天页顶部变为 AI 已连通', /AI 已连通/.test(d.getElementById('headStatus').textContent), d.getElementById('headStatus').textContent);
+  ok('顶部状态变为已连通', /已连上/.test(chip()), chip());
+  ok('聊天页顶部变为 AI 已连通', /AI 陪伴中/.test(d.getElementById('headStatus').textContent), d.getElementById('headStatus').textContent);
 
   /* 2. Key 无效 */
   setCfg({});
@@ -80,7 +80,7 @@ function chip() { return d.getElementById('modeChipText').textContent || ''; }
   w.testConnection();
   await sleep(300);
   ok('401 给出"Key 无效"解释', /Key 无效/.test(out()), out().split('\n')[0]);
-  ok('401 后顶部显示连接失败', /失败/.test(chip()), chip());
+  ok('401 后顶部提示先用本地话顶着', /没连上|本地话/.test(chip()), chip());
 
   /* 3. 模型名写错 */
   setCfg({ model: 'qwen-not-exist' });
@@ -117,7 +117,7 @@ function chip() { return d.getElementById('modeChipText').textContent || ''; }
   w.testConnection();
   await sleep(200);
   ok('缺 Key 时明确提示', /没有 API Key/.test(out()), out().split('\n')[0]);
-  ok('缺 Key 时顶部标为缺 Key', /缺 Key|离线/.test(chip()), chip());
+  ok('缺 Key 时顶部标为缺 Key', /缺 Key|先用本地话回/.test(chip()), chip());
 
   console.log('\n失败数:', fail, '| 页面错误:', errors.length ? errors : '无');
   process.exit(fail ? 1 : 0);
