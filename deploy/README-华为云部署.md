@@ -126,3 +126,15 @@ sudo systemctl daemon-reload && sudo systemctl restart nuanyu
 /etc/nginx/conf.d/nuanyu.conf
 /etc/systemd/system/nuanyu.service
 ```
+
+## 监控与压测（v1.13 新增）
+
+- **`GET /api/stats`**：运行指标端点（无需令牌，只暴露聚合数字）——代理总请求、上游 4xx/5xx、401/429/413 计数、上游首包延迟 p50/p90/p95/p99、运行时长。华为云监控可直接轮询它画图。
+- **`X-Proxy-TTFB-Ms`** 响应头：每个代理响应都带上游首包耗时，排障时一眼看出慢在代理还是上游。
+- **压测**：`mock_upstream.py`（模拟百炼流式接口，不烧真实额度）+ `loadtest.py`（吞吐/延迟/限流三模式）。实测数据见 `deploy/压测报告.md`：本机回环下完整链路 100 并发 163.6 QPS 零错误，限流 30 并发抢 10 个名额恰好放行 10 个。
+
+```bash
+python mock_upstream.py &          # 终端1：mock 上游
+python app.py &                    # 终端2：代理
+python loadtest.py --url http://127.0.0.1:8000 --token 你的令牌 --mode chat --concurrency 50
+```

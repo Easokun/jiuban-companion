@@ -41,6 +41,46 @@ MAX_BODY = 256 * 1024  # 单个请求体上限 256KB
 
 app = Flask(__name__, static_folder=None)
 
+# ---------------- 上游连接池（TLS/连接复用，避免每个请求重新握手） ----------------
+_upstream = requests.Session()
+_adapter = requests.adapters.HTTPAdapter(
+    pool_connections=4, pool_maxsize=32, max_retries=0
+)
+_upstream.mount("https://", _adapter)
+_upstream.mount("http://", _adapter)
+
+# ---------------- 可观测指标（线程安全聚合，单机内存版） ----------------
+_STARTED = time.time()
+_MET_LOCK = threading.Lock()
+_MET = {
+    "total": 0,        # 代理请求总数
+    "ok": 0,           # 上游 2xx
+    "upstream_4xx": 0, # 上游 4xx（如 Key 失效、模型名错误）
+    "upstream_5xx": 0, # 上游 5xx
+    "auth_fail": 0,    # 401 令牌错误
+    "rate_limited": 0, # 429 限流触发
+    "oversized": 0,    # 413 请求体过大
+    "upstream_fail": 0,# 502 连不上上游
+}
+_TTFB = deque(maxlen=2000)  # 上游首包延迟（毫秒）采样，用于分位统计
+
+
+def met_inc(key):
+    with _MET_LOCK:
+        _MET[key] += 1
+
+
+def met_ttfb(ms):
+    with _MET_LOCK:
+        _TTFB.append(ms)
+
+
+def met_snapshot():
+    with _MET_LOCK:
+        snap = dict(_MET)
+        lats = sorted(_TTFB)
+    return snap, lats
+
 # ---------------- 限流（内存滑动窗口，够单机用） ----------------
 _hits = defaultdict(deque)
 _hits_lock = threading.Lock()
@@ -116,11 +156,43 @@ def static_files(filename):
 def health():
     return cors(jsonify({
         "ok": True,
+        "version": "1.13",
+        "uptime_sec": int(time.time() - _STARTED),
         "key_configured": bool(DASHSCOPE_KEY),
         "token_configured": bool(NUANYU_TOKEN),
         "upstream": DASHSCOPE_BASE,
         "rate_per_min": RATE_PER_MIN,
         "rate_per_day": RATE_PER_DAY,
+    }))
+
+
+@app.route("/api/stats")
+def stats():
+    """运行指标：QPS、上游首包延迟分位、错误/限流计数。只暴露聚合数字，不含敏感信息。"""
+    snap, lats = met_snapshot()
+
+    def pct(p):
+        if not lats:
+            return None
+        k = max(0, min(len(lats) - 1, int(round(p / 100.0 * (len(lats) - 1)))))
+        return round(lats[k], 1)
+
+    uptime = max(time.time() - _STARTED, 1e-9)
+    return cors(jsonify({
+        "uptime_sec": int(uptime),
+        "proxy_total": snap["total"],
+        "qps_recent_all_time": round(snap["total"] / uptime, 2),
+        "ok": snap["ok"],
+        "upstream_4xx": snap["upstream_4xx"],
+        "upstream_5xx": snap["upstream_5xx"],
+        "auth_fail": snap["auth_fail"],
+        "rate_limited": snap["rate_limited"],
+        "oversized": snap["oversized"],
+        "upstream_fail": snap["upstream_fail"],
+        "ttfb_ms": {"p50": pct(50), "p90": pct(90), "p95": pct(95), "p99": pct(99),
+                    "samples": len(lats)},
+        "per_min_limit": RATE_PER_MIN,
+        "per_day_limit": RATE_PER_DAY,
     }))
 
 
@@ -135,16 +207,19 @@ def proxy(sub):
     if not NUANYU_TOKEN:
         return err(503, "服务端未配置 NUANYU_TOKEN（为了安全，未配置时拒绝提供代理）")
     if not token_ok():
+        met_inc("auth_fail")
         return err(401, "访问令牌不正确：请在 App 的「API Key」里填写服务端配置的 NUANYU_TOKEN")
     if ".." in sub:
         return err(400, "非法路径")
 
     reason, wait = rate_check(client_ip())
     if reason:
+        met_inc("rate_limited")
         return err(429, reason, wait)
 
     payload = request.get_data()
     if len(payload) > MAX_BODY:
+        met_inc("oversized")
         return err(413, "请求体过大")
 
     url = DASHSCOPE_BASE + "/" + sub
@@ -153,28 +228,43 @@ def proxy(sub):
         "Authorization": "Bearer " + DASHSCOPE_KEY,  # 客户端令牌不会传给上游
         "Accept": request.headers.get("Accept", "application/json"),
     }
+    t0 = time.time()
     try:
-        upstream = requests.request(
+        upstream = _upstream.request(
             method=request.method,
             url=url,
             data=payload,
             headers=headers,
             stream=True,
-            timeout=180,
+            timeout=(10, 180),
         )
     except Exception as e:
+        met_inc("upstream_fail")
         return err(502, "上游请求失败: %s" % e)
+    ttfb_ms = (time.time() - t0) * 1000
+    met_ttfb(ttfb_ms)
+    met_inc("total")
+    if 200 <= upstream.status_code < 300:
+        met_inc("ok")
+    elif upstream.status_code < 500:
+        met_inc("upstream_4xx")
+    else:
+        met_inc("upstream_5xx")
 
     def generate():
-        for chunk in upstream.iter_content(chunk_size=None):
-            if chunk:
-                yield chunk
+        try:
+            for chunk in upstream.iter_content(chunk_size=None):
+                if chunk:
+                    yield chunk
+        finally:
+            upstream.close()
 
     resp = Response(
         generate(),
         status=upstream.status_code,
         content_type=upstream.headers.get("Content-Type", "text/event-stream"),
     )
+    resp.headers["X-Proxy-TTFB-Ms"] = str(int(ttfb_ms))  # 上游首包耗时，便于排障
     resp.headers["X-Accel-Buffering"] = "no"   # 关闭 nginx 缓冲，保证流式输出
     resp.headers["Cache-Control"] = "no-cache"
     return cors(resp)
